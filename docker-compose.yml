@@ -1,85 +1,85 @@
-x-bw-env: &bw-env
+x-bw-env2: &bw-env2
   # We use an anchor to avoid repeating the same settings for both services
-  API_WHITELIST_IP: "127.0.0.0/8 10.20.30.0/24 192.168.50.1/23 192.168.51.1/23 108.147.198.28" # Make sure to set the correct IP range so the scheduler can send the configuration to the instance
-  DATABASE_URI: "mariadb+pymysql://bunkerweb:chaq34gengemq5hree@bw-db:3306/db" # Remember to set a stronger password for the database
+  API_WHITELIST_IP: "127.0.0.0/8 10.20.30.0/24 192.168.50.1/23 192.168.51.1/23 166.199.116.79" # Make sure to set the correct IP range so the scheduler can send the configuration to the instance
+  DATABASE_URI: "mariadb+pymysql://bunkerweb2:chaq34gengemq5hree@bw-db2:3306/db" # Remember to set a stronger password for the database
 
 services:
-  bunkerweb:
+  bunkerweb2:
     # This is the name that will be used to identify the instance in the Scheduler
-    image: bunkerity/bunkerweb:1.6.1
+    image: bunkerity/bunkerweb:1.6.8-rc2
     ports:
       - "80:8080/tcp"
       - "443:8443/tcp"
       - "443:8443/udp" # For QUIC / HTTP3 support
     environment:
-      <<: *bw-env # We use the anchor to avoid repeating the same settings for all services
+      <<: *bw-env2 # We use the anchor to avoid repeating the same settings for all services
     restart: "unless-stopped"
     networks:
-      - bw-universe
-      - bw-services
-      - bw-plugins
+      - bw-universe2
+      - bw-services2
+      - bw-plugins2
 
-  bw-scheduler:
-    image: bunkerity/bunkerweb-scheduler:1.6.1
+  bw-scheduler2:
+    image: bunkerity/bunkerweb-scheduler:1.6.8-rc2
     environment:
-      <<: *bw-env
-      BUNKERWEB_INSTANCES: "bunkerweb" # Make sure to set the correct instance name
+      <<: *bw-env2
+      BUNKERWEB_INSTANCES: "bunkerweb2" # Make sure to set the correct instance name
       SERVER_NAME: ""
       MULTISITE: "yes"
-      UI_HOST: "http://bw-ui:7000" # Change it if needed
+      UI_HOST: "http://bw-ui2:7000" # Change it if needed
       USE_CLAMAV: "yes"
-      CLAMAV_HOST: "clamav"
+      CLAMAV_HOST: "clamav2"
       EXTERNAL_PLUGIN_URLS: "https://github.com/bunkerity/bunkerweb-plugins/archive/refs/tags/v1.8.zip"
     volumes:
-      - bw-data:/data # This is used to persist the cache and other data like the backups
+      - bw-data2:/data # This is used to persist the cache and other data like the backups
     restart: "unless-stopped"
     networks:
-      - bw-universe
-      - bw-db
+      - bw-universe2
+      - bw-db2
 
-  bw-ui:
-    image: bunkerity/bunkerweb-ui:1.6.1
+  bw-ui2:
+    image: bunkerity/bunkerweb-ui:1.6.8-rc2
     environment:
-      <<: *bw-env
+      <<: *bw-env2
     restart: "unless-stopped"
     networks:
-      - bw-universe
-      - bw-db
+      - bw-universe2
+      - bw-db2
 
-  bw-db:
+  bw-db2:
     image: mariadb:11
     environment:
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
       MYSQL_DATABASE: "db"
-      MYSQL_USER: "bunkerweb"
+      MYSQL_USER: "bunkerweb2"
       MYSQL_PASSWORD: "chaq34gengemq5hree" # Remember to set a stronger password for the database
     volumes:
-      - bw-db:/var/lib/mysql
+      - bw-db2:/var/lib/mysql
     restart: "unless-stopped"
     networks:
-      - bw-db
-  clamav:
-    image: clamav/clamav:1.4
+      - bw-db2
+  clamav2:
+    image: clamav/clamav:1.5.1
     volumes:
-      - ./clamav-data:/var/lib/clamav
+      - ./clamav-data2:/var/lib/clamav
     networks:
-      - bw-plugins
+      - bw-plugins2
 
 volumes:
-  bw-data:
-  bw-db:
+  bw-data2:
+  bw-db2:
 
 
 networks:
-  bw-universe:
-    name: bw-universe
+  bw-universe2:
+    name: bw-universe2
     ipam:
       driver: default
       config:
         - subnet: 10.20.30.0/24 # Make sure to set the correct IP range so the scheduler can send the configuration to the instance
-  bw-services:
-    name: bw-services
-  bw-db:
-    name: bw-db
-  bw-plugins:
-    name: bw-plugins
+  bw-services2:
+    name: bw-services2
+  bw-db2:
+    name: bw-db2
+  bw-plugins2:
+    name: bw-plugins2
